@@ -24,6 +24,9 @@ jobs:
           cat _source/part1.b64 _source/part2.b64 _source/part3.b64 _source/part4.b64 _source/part5.b64 | base64 --decode | gzip -dc > PersianGameTranslator-Android-1.6.0-source.zip
           unzip -q PersianGameTranslator-Android-1.6.0-source.zip
 
+      - name: Migrate Kotlin compiler target
+        run: python3 ci/patch_kotlin_gradle.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
