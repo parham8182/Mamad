@@ -3,20 +3,20 @@ from pathlib import Path
 ROOT = Path("PersianGameTranslator")
 
 
-def replace_once(relative_path: str, old: str, new: str) -> None:
+def replace_once(relative_path: str, candidates: tuple[str, ...], replacement: str) -> None:
     path = ROOT / relative_path
     source = path.read_text(encoding="utf-8")
-    if old in source:
-        count = source.count(old)
-        if count != 1:
-            raise SystemExit(f"{relative_path}: expected one old pattern, found {count}")
-        source = source.replace(old, new, 1)
-        path.write_text(source, encoding="utf-8")
-        print(f"Patched {relative_path}")
-    elif new in source:
+    if replacement in source:
         print(f"Already patched: {relative_path}")
-    else:
-        raise SystemExit(f"{relative_path}: neither old nor new pattern was found")
+        return
+    matches = [candidate for candidate in candidates if candidate in source]
+    if len(matches) != 1:
+        raise SystemExit(
+            f"{relative_path}: expected one known source pattern, found {len(matches)}"
+        )
+    source = source.replace(matches[0], replacement, 1)
+    path.write_text(source, encoding="utf-8")
+    print(f"Patched {relative_path}")
 
 
 # Kotlin 2.x requires the typed compilerOptions DSL instead of kotlinOptions.jvmTarget.
@@ -49,19 +49,19 @@ elif (
 else:
     raise SystemExit("Unexpected app/build.gradle.kts compiler target; refusing unsafe migration.")
 
-# Fix Android API references surfaced by the first real Kotlin compilation.
+# Fix Android API references surfaced by real Kotlin compilation.
 replace_once(
     "app/src/main/java/com/parham/persiangametranslator/MainActivity.kt",
-    "scroll.addView(root, ScrollView.LayoutParams(-1, -2))",
+    ("scroll.addView(root, ScrollView.LayoutParams(-1, -2))",),
     "scroll.addView(root, android.view.ViewGroup.LayoutParams(-1, -2))",
 )
 replace_once(
     "app/src/main/java/com/parham/persiangametranslator/psn/PsnLoginActivity.kt",
-    "progress.visibility = View.GONE",
-    "progress.setVisibility(View.GONE)",
+    ("progress.visibility = View.GONE", "progress.setVisibility(View.GONE)"),
+    "this@PsnLoginActivity.progress.visibility = View.GONE",
 )
 replace_once(
     "app/src/main/java/com/parham/persiangametranslator/stream/Ps5StreamManager.kt",
-    "import android.media.ImageFormat",
+    ("import android.media.ImageFormat",),
     "import android.graphics.ImageFormat",
 )
