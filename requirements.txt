@@ -1,1 +1,0 @@
-telegram-bale-bot==4.36.0

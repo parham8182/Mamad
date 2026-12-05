@@ -1,19 +1,22 @@
-# Telegram Number Guessing Bot 🎮
+# Persian Game Translator — Android 1.6.0
 
-A Telegram bot written in Python using python-telegram-bot.
+This repository contains the Android 1.6.0 source project for Persian Game Translator.
 
-## Run locally
+## Build APK
 
-Set the environment variable BOT_TOKEN to your BotFather token, then run:
+The GitHub Actions workflow reconstructs the source archive, builds the Chiaki-ng native bridge for `arm64-v8a`, runs the Android unit tests, and assembles the debug APK.
 
-python main.py
+1. Open the **Actions** tab.
+2. Select **Build Persian Game Translator APK**.
+3. Open the latest successful run.
+4. Download the `PersianGameTranslator-1.6.0-debug-arm64` artifact.
 
-## Commands
+The APK is not considered built until the workflow completes successfully and the artifact is present. A CI build also does not replace testing on a real phone and PS5.
 
-- /start
-- /stats
-- /top
+## Source
 
-## Deployment
+The original `PersianGameTranslator-Android-1.6.0-source.zip` archive is stored as five base64 chunks under `_source/`. The workflow reconstructs and extracts it before building.
 
-The bot is designed to run as a long-running Telegram polling process. Do not put the bot token directly in the repository; use the hosting provider's environment variables.
+## License and notices
+
+Refer to the source archive's own README and third-party notices for project licensing and dependency attributions.
