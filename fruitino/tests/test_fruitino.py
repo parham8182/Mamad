@@ -73,6 +73,27 @@ class FruitinoTests(unittest.TestCase):
         self.assertEqual(sender_qty, 0)
         self.assertEqual(recipient_qty, 1)
 
+
+    def test_duplicate_update_id_is_processed_only_once(self):
+        with main.database(self.db_path) as con:
+            main.ensure_player(con, 101, "Test")
+            main.add_fruit(con, 101, "موز موزی", 2)
+        first = main.process_message(
+            self.message("/فروش موز موزی"), self.db_path, now=1000, update_id=9876
+        )
+        duplicate = main.process_message(
+            self.message("/فروش موز موزی"), self.db_path, now=1001, update_id=9876
+        )
+        self.assertIn("35 سکه", first)
+        self.assertIsNone(duplicate)
+        with main.database(self.db_path) as con:
+            coins = con.execute("SELECT coins FROM players WHERE user_id='101'").fetchone()[0]
+            qty = con.execute(
+                "SELECT quantity FROM inventory WHERE user_id='101' AND fruit_name='موز موزی'"
+            ).fetchone()[0]
+        self.assertEqual(coins, 135)
+        self.assertEqual(qty, 1)
+
     def test_arabic_persian_character_variants_match(self):
         self.assertIsNotNone(main.find_fruit("موز موزی"))
         self.assertEqual(main.normalize_name("كيــوی"), main.normalize_name("کیــوی"))
