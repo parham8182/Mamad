@@ -299,6 +299,30 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (request.method === "GET" && url.pathname === "/health") {
+      const tokenConfigured = typeof env.BALE_BOT_TOKEN === "string" && env.BALE_BOT_TOKEN.trim().length > 0;
+      const d1Bound = Boolean(env.DB);
+      let databaseReady = false;
+      if (d1Bound) {
+        try {
+          const table = await env.DB.prepare(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'players'"
+          ).first();
+          databaseReady = Boolean(table);
+        } catch {
+          databaseReady = false;
+        }
+      }
+      const ok = tokenConfigured && d1Bound && databaseReady;
+      return Response.json({
+        ok,
+        worker: "online",
+        baleBotTokenConfigured: tokenConfigured,
+        d1Bound,
+        databaseReady
+      }, { status: ok ? 200 : 503 });
+    }
+
     if (request.method === "GET" && url.pathname === "/") {
       return new Response("Fruitino is ready. Open /setup to connect your Bale bot.", {
         headers: { "content-type": "text/plain; charset=utf-8" }
