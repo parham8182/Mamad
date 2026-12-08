@@ -109,6 +109,10 @@ def connect_db(db_path: Path | str = DB_PATH) -> sqlite3.Connection:
             PRIMARY KEY (user_id, fruit_name),
             FOREIGN KEY (user_id) REFERENCES players(user_id)
         );
+        CREATE TABLE IF NOT EXISTS processed_updates (
+            update_id INTEGER PRIMARY KEY,
+            processed_at REAL NOT NULL
+        );
         """
     )
     return con
@@ -170,6 +174,7 @@ def process_message(
     message: dict[str, Any],
     db_path: Path | str = DB_PATH,
     now: float | None = None,
+    update_id: int | None = None,
 ) -> str | None:
     text = message.get("text")
     sender = message.get("from") or {}
@@ -185,6 +190,17 @@ def process_message(
     player_name = get_display_name(sender)
 
     with database(db_path) as con:
+        # A long-poll update can be delivered again after a restart if the process
+        # stopped before the next getUpdates(offset=...) acknowledgement.
+        # Record its ID in the same transaction as the game mutation.
+        if update_id is not None:
+            inserted = con.execute(
+                "INSERT OR IGNORE INTO processed_updates(update_id, processed_at) VALUES(?, ?)",
+                (int(update_id), now),
+            )
+            if inserted.rowcount == 0:
+                return None
+
         ensure_player(con, user_id, player_name)
 
         if command in ("/start", "/شروع"):
@@ -377,7 +393,10 @@ def run() -> None:
                 if not message:
                     continue
                 try:
-                    answer = process_message(message)
+                    answer = process_message(
+                        message,
+                        update_id=int(update.get("update_id")) if update.get("update_id") is not None else None,
+                    )
                     if answer:
                         chat_id = (message.get("chat") or {}).get("id")
                         if chat_id is not None:
