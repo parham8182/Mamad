@@ -10,7 +10,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "fruitino-db"
+      "database_name": "fruitino-db",
+      "database_id": "aa9a949a-1290-4bb3-ad78-841ef604a59e"
     }
   ],
   "secrets": {
