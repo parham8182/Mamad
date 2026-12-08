@@ -1,0 +1,30 @@
+name: Test Fruitino Cloudflare Worker
+
+on:
+  push:
+    paths:
+      - 'fruitino/cloudflare/**'
+      - '.github/workflows/test-fruitino-cloudflare.yml'
+  pull_request:
+    paths:
+      - 'fruitino/cloudflare/**'
+      - '.github/workflows/test-fruitino-cloudflare.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fruitino/cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install
+      - name: Run unit tests
+        run: npm test
+      - name: Validate Worker bundle
+        run: npx wrangler deploy --dry-run
