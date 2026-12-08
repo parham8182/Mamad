@@ -6,6 +6,8 @@
 
 **صفحه اتصال بله:** https://fruitino-bale-bot.fruitino-parham.workers.dev/setup
 
+**بررسی وضعیت Worker:** https://fruitino-bale-bot.fruitino-parham.workers.dev/health
+
 این Worker در حساب متصل Cloudflare منتشر شده و دیتابیس D1 با محل داده EU ساخته شده است. جداول بازی نیز ایجاد شده‌اند. تنها بخش تکمیل‌نشده، افزودن توکن تازه بات به‌عنوان Secret و ثبت وب‌هوک بله است.
 
 ## امکانات
